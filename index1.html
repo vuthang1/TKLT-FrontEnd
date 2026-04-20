@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 07 - DOM Manipulation</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0e7ff, #f1f5f9);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            text-align: center;
+            transition: all 0.4s ease;
+        }
+
+        /* Class được thêm bằng JS */
+        .highlight {
+            background: #fffbeb;
+            border: 2px solid #fbbf24;
+            transform: scale(1.02);
+        }
+
+        .highlight h1 { color: #92400e; }
+        .highlight p { color: #b45309; }
+
+        h1 {
+            color: #1e40af;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        p {
+            color: #475569;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        img {
+            width: 100%;
+            max-width: 300px;
+            height: auto;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 5px solid #f8fafc;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        #changeBtn { background: #3b82f6; color: white; }
+        #highlightBtn { background: #10b981; color: white; }
+        #restoreBtn { background: #64748b; color: white; }
+
+        button:hover { opacity: 0.9; transform: translateY(-2px); }
+        button:active { transform: translateY(0); }
+
+        .status {
+            margin-top: 25px;
+            font-size: 14px;
+            font-style: italic;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="card">
+        <h1 id="title">Trình điều khiển DOM</h1>
+        <p id="description">Sử dụng các nút bên dưới để thực hiện thay đổi dữ liệu trên trang thông qua JavaScript.</p>
+        
+        <img id="mainImage" src="" alt="Thumbnail">
+
+        <div class="buttons">
+            <button id="changeBtn">Thay đổi nội dung</button>
+            <button id="highlightBtn">Bật/Tắt nổi bật</button>
+<button id="restoreBtn">Khôi phục</button>
+        </div>
+
+        <div class="status" id="statusText">Trạng thái: Sẵn sàng</div>
+    </div>
+
+    <script>
+        // 1. Dữ liệu hình ảnh (Dùng SVG Data URI)
+        const IMAGES = {
+            default: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200'><rect width='100%' height='100%' fill='%23cbd5e1'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='20' fill='%2364748b'>Ảnh mặc định</text></svg>",
+            updated: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200'><rect width='100%' height='100%' fill='%233b82f6'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='20' fill='white'>Đã cập nhật!</text></svg>"
+        };
+
+        const DEFAULT_CONTENT = {
+            title: "Trình điều khiển DOM",
+            desc: "Sử dụng các nút bên dưới để thực hiện thay đổi dữ liệu trên trang thông qua JavaScript.",
+            status: "Trạng thái: Sẵn sàng"
+        };
+
+        // 2. Truy vấn các phần tử DOM
+        const el = {
+            card: document.getElementById('card'),
+            title: document.getElementById('title'),
+            desc: document.getElementById('description'),
+            img: document.getElementById('mainImage'),
+            status: document.getElementById('statusText'),
+            btnChange: document.getElementById('changeBtn'),
+            btnHighlight: document.getElementById('highlightBtn'),
+            btnRestore: document.getElementById('restoreBtn')
+        };
+
+        // Khởi tạo ảnh ban đầu
+        el.img.src = IMAGES.default;
+
+        // 3. Xử lý sự kiện
+        
+        // Thay đổi nội dung
+        el.btnChange.addEventListener('click', () => {
+            el.title.innerText = "Dữ liệu đã được cập nhật!";
+            el.desc.innerText = "Các thuộc tính innerText, src và textContent đã được thay đổi thành công.";
+            el.img.src = IMAGES.updated;
+            el.status.innerText = "Trạng thái: Đã cập nhật nội dung";
+        });
+
+        // Bật/Tắt Highlight
+        el.btnHighlight.addEventListener('click', () => {
+            const isHighlighted = el.card.classList.toggle('highlight');
+            el.status.innerText = isHighlighted ? 
+                "Trạng thái: Đang bật chế độ nổi bật" : 
+                "Trạng thái: Đã tắt chế độ nổi bật";
+        });
+
+        // Khôi phục ban đầu
+        el.btnRestore.addEventListener('click', () => {
+            el.title.innerText = DEFAULT_CONTENT.title;
+            el.desc.innerText = DEFAULT_CONTENT.desc;
+            el.img.src = IMAGES.default;
+            el.status.innerText = DEFAULT_CONTENT.status;
+            el.card.classList.remove('highlight');
+});
+
+    </script>
+</body>
+</html>

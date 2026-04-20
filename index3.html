@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ứng dụng quản lý công việc</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --gray: #e2e8f0;
+            --text-dark: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 700px;
+        }
+
+        h1 { color: var(--primary); text-align: center; margin-bottom: 8px; }
+        .description { text-align: center; color: #64748b; font-size: 0.95rem; margin-bottom: 30px; }
+
+        /* Input Area */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input:focus { border-color: var(--primary); }
+
+        button {
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-add { background: var(--primary); color: white; min-width: 80px; }
+
+        /* Statistics & Filters */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #475569;
+        }
+
+        .filter-group { display: flex; gap: 8px; }
+
+        .btn-filter { background: var(--gray); color: var(--text-dark); }
+        .btn-filter.active { background: var(--primary); color: white; }
+
+        /* Todo List */
+        .todo-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: #f8fafc;
+            border: 1px solid #f1f5f9;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .todo-text { flex: 1; font-weight: 500; color: var(--text-dark); }
+        .todo-text.completed { text-decoration: line-through; opacity: 0.6; }
+
+        .action-btns { display: flex; gap: 8px; }
+        .btn-done { background: var(--success); color: white; }
+        .btn-delete { background: var(--danger); color: white; }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Ứng dụng quản lý công việc cá nhân</h1>
+        <p class="description">Thêm công việc mới, đánh dấu hoàn thành, xóa công việc và lọc danh sách theo trạng thái.</p>
+
+        <div class="input-group">
+            <input type="text" id="todoInput" placeholder="Nhập nội dung công việc...">
+            <button class="btn-add" onclick="addTodo()">Thêm</button>
+        </div>
+
+        <div class="stats-bar">
+            <div id="statsText">Tổng công việc: 0 | Đã hoàn thành: 0</div>
+            <div class="filter-group">
+                <button class="btn-filter active" onclick="setFilter('all')">Tất cả</button>
+                <button class="btn-filter" onclick="setFilter('active')">Chưa hoàn thành</button>
+                <button class="btn-filter" onclick="setFilter('completed')">Đã hoàn thành</button>
+            </div>
+        </div>
+
+        <div id="todoList">
+            </div>
+
+        <div class="footer-note">
+            Bài mở rộng đã bổ sung: lưu dữ liệu bằng localStorage và bộ lọc công việc.
+        </div>
+    </div>
+
+    <script>
+        let todos = JSON.parse(localStorage.getItem('todos')) || [];
+        let currentFilter = 'all';
+
+        function addTodo() {
+            const input = document.getElementById('todoInput');
+            const text = input.value.trim();
+            
+            if (text !== "") {
+                const newTodo = {
+                    id: Date.now(),
+                    text: text,
+                    completed: false
+                };
+                todos.push(newTodo);
+                input.value = "";
+                saveAndRender();
+            }
+        }
+
+        function toggleTodo(id) {
+            todos = todos.map(todo => 
+                todo.id === id ? {...todo, completed: !todo.completed} : todo
+            );
+            saveAndRender();
+        }
+
+        function deleteTodo(id) {
+            todos = todos.filter(todo => todo.id !== id);
+            saveAndRender();
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            // Cập nhật UI nút lọc
+            document.querySelectorAll('.btn-filter').forEach(btn => {
+                btn.classList.remove('active');
+                if(btn.innerText.toLowerCase().includes(filter === 'all' ? 'tất cả' : (filter === 'active' ? 'chưa' : 'đã'))) {
+                    btn.classList.add('active');
+                }
+            });
+            render();
+        }
+
+        function saveAndRender() {
+            localStorage.setItem('todos', JSON.stringify(todos));
+            render();
+        }
+
+        function render() {
+            const listElement = document.getElementById('todoList');
+            const statsElement = document.getElementById('statsText');
+            
+            // Lọc danh sách
+            let filteredTodos = todos;
+            if (currentFilter === 'active') filteredTodos = todos.filter(t => !t.completed);
+            if (currentFilter === 'completed') filteredTodos = todos.filter(t => t.completed);
+
+            // Cập nhật thống kê
+            const completedCount = todos.filter(t => t.completed).length;
+            statsElement.innerText = `Tổng công việc: ${todos.length} | Đã hoàn thành: ${completedCount}`;
+
+            // Hiển thị danh sách
+            listElement.innerHTML = filteredTodos.map(todo => `
+                <div class="todo-item">
+                    <span class="todo-text ${todo.completed ? 'completed' : ''}">${todo.text}</span>
+                    <div class="action-btns">
+                        <button class="btn-done" onclick="toggleTodo(${todo.id})">
+                            ${todo.completed ? 'Hoàn tác' : 'Hoàn thành'}
+                        </button>
+                        <button class="btn-delete" onclick="deleteTodo(${todo.id})">Xóa</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Cho phép nhấn Enter để thêm
+        document.getElementById('todoInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTodo();
+        });
+
+        // Lần đầu render
+        render();
+    </script>
+</body>
+</html>

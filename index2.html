@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bộ đếm tương tác</title>
+    <style>
+        /* CSS để tạo giao diện giống trong ảnh */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        h1 { color: #1a365d; margin-bottom: 10px; }
+        p { color: #4a5568; font-size: 0.9rem; margin-bottom: 30px; }
+
+        #counter {
+            font-size: 5rem;
+            font-weight: bold;
+            margin: 20px 0;
+            transition: color 0.3s ease;
+        }
+
+        .status-text {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            color: #2d3748;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        button:active { transform: scale(0.95); }
+        button:hover { opacity: 0.9; }
+
+        .btn-inc { background-color: #28a745; }
+        .btn-dec { background-color: #dc3545; }
+        .btn-reset { background-color: #007bff; }
+        .btn-fast { background-color: #8a2be2; }
+
+        .footer-note {
+            margin-top: 30px;
+            font-size: 0.8rem;
+            color: #718096;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>Bộ đếm tương tác</h1>
+        <p>Nhấn các nút để tăng, giảm, tăng nhanh hoặc đặt lại giá trị bộ đếm.</p>
+
+        <div id="counter">0</div>
+        
+        <div class="status-text">
+            Trạng thái hiện tại: <span id="status">Giá trị bằng 0</span>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-inc" onclick="changeValue(1)">Tăng +1</button>
+            <button class="btn-dec" onclick="changeValue(-1)">Giảm -1</button>
+            <button class="btn-reset" onclick="resetValue()">Đặt lại 0</button>
+            <button class="btn-fast" onclick="changeValue(5)">Tăng +5</button>
+        </div>
+
+        <div class="footer-note">
+            Bài mở rộng: số đếm đổi màu khi âm hoặc dương, có thêm nút tăng nhanh theo bội số 5.
+        </div>
+    </div>
+
+    <script>
+        let count = 0;
+        const counterElement = document.getElementById('counter');
+        const statusElement = document.getElementById('status');
+
+        function updateDisplay() {
+            // Cập nhật con số
+            counterElement.innerText = count;
+
+            // Xử lý màu sắc và trạng thái văn bản
+            if (count > 0) {
+                counterElement.style.color = "#28a745"; // Xanh lá
+                statusElement.innerText = "Giá trị dương";
+            } else if (count < 0) {
+                counterElement.style.color = "#dc3545"; // Đỏ
+                statusElement.innerText = "Giá trị âm";
+            } else {
+                counterElement.style.color = "#2d3748"; // Mặc định
+                statusElement.innerText = "Giá trị bằng 0";
+            }
+        }
+
+        function changeValue(step) {
+            count += step;
+            updateDisplay();
+        }
+
+        function resetValue() {
+            count = 0;
+            updateDisplay();
+        }
+
+        // Khởi tạo hiển thị lần đầu
+        updateDisplay();
+    </script>
+</body>
+</html>
